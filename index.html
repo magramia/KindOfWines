@@ -385,11 +385,16 @@ function addImages(files) {
     reader.onload = (ev) => {
       const imgEl = new Image();
       imgEl.onload = () => {
+        // Ridimensiona al massimo a 1600px sul lato lungo: più che sufficiente
+        // per leggere il testo di una carta vini, ma molto più leggero da
+        // salvare in sessionStorage (che ha un limite di pochi MB).
+        const MAX_SIDE = 1600;
+        const scale = Math.min(1, MAX_SIDE / Math.max(imgEl.width, imgEl.height));
         const canvas = document.createElement('canvas');
-        canvas.width = imgEl.width;
-        canvas.height = imgEl.height;
+        canvas.width = Math.round(imgEl.width * scale);
+        canvas.height = Math.round(imgEl.height * scale);
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(imgEl, 0, 0);
+        ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
         const jpeg = canvas.toDataURL('image/jpeg', 0.85);
         imagesBase64.push(jpeg.split(',')[1]);
         // Add thumbnail
@@ -435,13 +440,19 @@ document.getElementById('analyzeBtn').addEventListener('click', () => {
 });
 
 document.getElementById('payBtn').addEventListener('click', async () => {
-  sessionStorage.setItem('kow_images', JSON.stringify(imagesBase64));
-  sessionStorage.setItem('kow_context', JSON.stringify({
-    dish: document.getElementById('dishInput').value,
-    budget: document.getElementById('budgetInput').value,
-    mood: document.getElementById('moodInput').value,
-    occasion: document.getElementById('occasionInput').value
-  }));
+  try {
+    sessionStorage.setItem('kow_images', JSON.stringify(imagesBase64));
+    sessionStorage.setItem('kow_context', JSON.stringify({
+      dish: document.getElementById('dishInput').value,
+      budget: document.getElementById('budgetInput').value,
+      mood: document.getElementById('moodInput').value,
+      occasion: document.getElementById('occasionInput').value
+    }));
+  } catch (err) {
+    document.getElementById('errorMsg').style.display = 'block';
+    document.getElementById('errorMsg').textContent = 'The photos are too large to continue. Please retake them with fewer or smaller pages.';
+    return;
+  }
   try {
     const response = await fetch('/.netlify/functions/create-checkout', { method: 'POST' });
     const data = await response.json();
