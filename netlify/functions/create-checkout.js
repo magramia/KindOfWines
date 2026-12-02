@@ -22,7 +22,7 @@ exports.handler = async function (event) {
       payment_method_types: ['card'],
       line_items: [
         {
-          price: 'price_1U4kMNBLzmXdHmeCW3w6oUUQ', // Price ID del prodotto "Consultazione KindOfWines"
+          price: 'price_1UhqZsBR7EW8S7umixFZ43yS', // Price ID del prodotto "Consultazione KindOfWines"
           quantity: 1
         }
       ],
